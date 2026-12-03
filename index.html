@@ -23,7 +23,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: clamp(8px, 2.5vw, 24px);
+      padding: clamp(6px, 1vw, 14px);
       background: var(--surface);
       color: var(--ink);
       font: 16px/1.55 "Noto Sans Thai", "Sarabun", Tahoma, Arial, sans-serif;
@@ -31,7 +31,7 @@
     main { max-width: 1160px; margin: auto; }
     h1, h2, p { margin: 0; }
     h1 { font-size: clamp(24px, 4vw, 32px); line-height: 1.3; }
-    h2 { margin-bottom: 12px; font-size: 17px; }
+    h2 { margin-bottom: 7px; font-size: 17px; }
     .hero { grid-area: hero; padding: 4px 8px 2px; }
     .hero p, .hint { color: var(--muted); }
     .hero p { margin-top: 6px; }
@@ -39,30 +39,29 @@
       display: grid;
       grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
       align-items: stretch;
-      grid-template-areas: "hero hero" "settings visual" "results results";
-      gap: 14px;
-      padding: 12px;
+      grid-template-areas: "hero hero" "controls visual";
+      gap: 10px;
+      padding: 10px;
       border-radius: 28px;
       background: var(--frame);
     }
     .card { min-width: 0; background: var(--surface); border-radius: 20px; }
-    .settings, .visual { padding: 14px 16px 16px; }
-    .settings { grid-area: settings; }
-    .settings section + section {
-      margin-top: 14px;
-      padding-top: 14px;
+    .controls { grid-area: controls; padding: 12px 14px; }
+    .settings section + section, .experiment {
+      margin-top: 8px;
+      padding-top: 8px;
       border-top: 1px dashed var(--border);
     }
-    .experiment { width: 100%; }
     .visual {
       grid-area: visual;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       align-content: start;
-      justify-items: center;
-      gap: 12px;
+      gap: 8px;
+      padding: 10px;
     }
-    .results { grid-area: results; padding: 14px; }
-    .control + .control { margin-top: 7px; }
+    .results { min-width: 0; }
+    .control + .control { margin-top: 3px; }
     .row {
       display: flex;
       align-items: baseline;
@@ -89,7 +88,11 @@
       background: transparent;
       cursor: pointer;
     }
-    #force { touch-action: none; }
+    #force {
+      touch-action: none;
+      --slider-track: linear-gradient(to right, var(--border) var(--lo, 50%), var(--physics) var(--lo, 50%) var(--hi, 50%), var(--border) var(--hi, 50%));
+    }
+    .scale { display: flex; justify-content: space-between; margin-top: 2px; font-size: 12px; color: var(--muted, #535456); }
     input[type="range"]::-webkit-slider-runnable-track {
       height: 8px;
       border-radius: 99px;
@@ -140,16 +143,14 @@
     }
     button { cursor: pointer; font-weight: 700; font-size: 14px; }
     button:hover { background: var(--blue-light); }
-    button.primary { color: var(--ink); background: var(--physics-light); border: 2px solid var(--physics); }
-    button.primary:hover { background: #ffe1bf; }
     :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
     .hint { font-size: 14px; margin-top: 6px; }
     #forceHint { padding: 8px 10px; border: 1px solid var(--blue-border); border-radius: 10px; background: var(--blue-light); color: var(--blue); }
-    #forceLimit { padding: 8px; border-radius: 8px; background: var(--physics-light); color: var(--physics-ink); }
+    #forceLimit, #muWarning { padding: 8px; border-radius: 8px; background: var(--physics-light); color: var(--physics-ink); }
     #scene {
       display: block;
       width: 100%;
-      max-width: 650px;
+      max-width: 100%;
       height: auto;
       margin: 0 auto;
       background: var(--canvas);
@@ -157,9 +158,6 @@
       border-radius: 14px;
       user-select: none;
     }
-    #box { cursor: grab; }
-    #box, #box * { touch-action: none; }
-    #box:active { cursor: grabbing; }
     #arrows { pointer-events: none; }
     #arrows text {
       font-size: 17px;
@@ -170,7 +168,7 @@
       stroke-width: 4px;
       stroke-linejoin: round;
     }
-    #arrows line { stroke-width: 4px; stroke-linecap: round; }
+    #arrows line { stroke-width: 4px; stroke-linecap: butt; }
     .result {
       padding: 10px 12px;
       border: 1px solid var(--blue-border);
@@ -184,42 +182,66 @@
     .result p { font-size: 14px; margin-top: 2px; }
     .metrics {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin: 10px 0 0;
-      padding: 10px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin: 6px 0 0;
+      padding: 6px;
       border-radius: 16px;
       background: var(--physics-light);
     }
-    .metrics div { padding: 9px; background: var(--surface); border-radius: 10px; }
+    .metrics div { min-width: 0; padding: 6px; background: var(--surface); border-radius: 10px; }
+    .metrics.forces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .metrics .relation { color: var(--muted); font-size: 13px; font-weight: normal; }
+    .worked-example { margin: 6px 2px 0; font-size: 13px; color: var(--muted); }
+    .worked-example summary { cursor: pointer; color: var(--blue); }
     .metrics dt { color: var(--muted); font-size: 12px; }
-    .metrics dd { margin: 3px 0 0; font-size: 17px; font-weight: bold; font-variant-numeric: tabular-nums; }
+    .metrics dd { margin: 3px 0 0; font-size: 16px; font-weight: bold; font-variant-numeric: tabular-nums; }
     .buttons { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    @media (min-width: 900px) and (pointer: fine) {
+      input[type="range"] { height: 23px; }
+      select, button { min-height: 34px; padding-top: 4px; padding-bottom: 4px; }
+      /* One-screen layout on desktop: compact controls, scene takes the remaining height */
+      body { padding: 10px; }
+      .layout { gap: 8px; padding: 8px; }
+      .hero { display: flex; align-items: baseline; gap: 14px; padding: 2px 8px 0; }
+      .hero h1 { font-size: 26px; line-height: 1.25; }
+      .hero p { margin: 0; font-size: 14px; }
+      h2 { margin-bottom: 4px; font-size: 16px; }
+      .controls { padding: 8px 12px; }
+      .settings section + section, .experiment { margin-top: 6px; padding-top: 6px; }
+      .settings > section:first-child, .settings > section:nth-child(2) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 14px;
+        align-items: center;
+      }
+      .settings > section > h2, .settings > section:first-child > .control:first-of-type,
+      #muWarning { grid-column: 1 / -1; }
+      .settings > section:first-child > .hint { margin-top: 0; text-align: right; }
+      .settings > section:nth-child(2) .control { margin-top: 0; }
+      .hint { margin-top: 4px; }
+      .buttons { margin-top: 6px; }
+      .visual { padding: 8px; gap: 6px; }
+      .metrics { margin-top: 4px; }
+      #scene { max-height: clamp(150px, calc(100svh - 455px), 440px); }
+      #forceHint { padding: 5px 8px; font-size: 12px; }
+      #forceLimit, #muWarning { padding: 5px 8px; font-size: 12px; }
+    }
     @media (max-width: 899px), (max-width: 1440px) and (hover: none) and (pointer: coarse) {
       main { max-width: 760px; }
       .layout {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "hero" "diagram" "settings" "experiment" "results";
-        gap: 10px;
+        grid-template-areas: "hero" "diagram" "controls" "results";
       }
       .visual { display: contents; }
-      #scene { grid-area: diagram; max-width: none; }
-      .layout::before {
-        content: "";
-        grid-area: settings-start / settings-start / experiment-end / settings-end;
-        background: var(--surface);
-        border-radius: 20px;
-        pointer-events: none;
+      #scene {
+        grid-area: diagram;
+        position: sticky;
+        top: 6px;
+        z-index: 1;
+        max-height: min(36svh, 340px);
       }
-      .settings, .experiment { z-index: 1; background: transparent; }
-      .settings { padding-bottom: 2px; }
-      .experiment { grid-area: experiment; padding: 0 16px 16px; }
-      .experiment::before {
-        content: "";
-        display: block;
-        margin-bottom: 14px;
-        border-top: 1px dashed var(--border);
-      }
+      .results { grid-area: results; padding: 10px; }
       .buttons button { flex: 1 1 130px; }
     }
     @media (min-width: 600px) and (max-width: 899px),
@@ -227,31 +249,25 @@
       .settings {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
+        gap: 14px;
       }
       .settings section + section {
         margin-top: 0;
         padding-top: 0;
-        padding-inline-start: 16px;
+        padding-inline-start: 14px;
         border-top: 0;
         border-inline-start: 1px dashed var(--border);
       }
     }
     @media (max-width: 640px) {
       .layout { padding: 6px; border-radius: 22px; }
-      .settings, .experiment, .results { padding-inline: 12px; }
+      .controls { padding-inline: 12px; }
       .hero p { font-size: 14px; }
       #forceHint { overflow-wrap: anywhere; }
     }
-    @media (max-width: 460px) {
-      .metrics {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        padding: 7px;
-      }
-      .metrics div { padding: 8px; }
-      .metrics div:last-child { grid-column: 1 / -1; }
-      .metrics dd { font-size: 16px; }
+    @media (max-width: 520px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metrics.forces dt { overflow-wrap: anywhere; }
     }
   </style>
 </head>
@@ -263,47 +279,46 @@
       <p>ลองออกแรงดึงกล่องที่เริ่มจากหยุดนิ่ง แล้วดูว่าต้องดึงแรงแค่ไหนกล่องจึงเริ่มไถล</p>
     </header>
 
-    <div class="card settings">
-      <section>
-        <h2>1. ปรับน้ำหนักกล่อง</h2>
-        <div class="control">
-          <div class="row">
-            <label for="mass">มวลกล่อง</label>
-            <output id="massValue" for="mass">5 kg</output>
+    <div class="card controls">
+      <div class="settings">
+        <section>
+          <h2>1. ปรับมวลกล่องและค่า g</h2>
+          <div class="control">
+            <div class="row">
+              <label for="mass">มวลกล่อง</label>
+              <output id="massValue" for="mass">5 kg</output>
+            </div>
+            <input id="mass" type="range" min="5" max="40" step="1" value="5">
           </div>
-          <input id="mass" type="range" min="0.5" max="20" step="0.5" value="5">
-        </div>
-        <div class="row control">
-          <label for="gravity">ค่า g</label>
-          <select id="gravity">
-            <option value="9.8">9.8 m/s²</option>
-            <option value="10">10 m/s²</option>
-          </select>
-        </div>
-        <p class="hint">น้ำหนัก mg = <output id="weightValue" for="mass gravity">49 N</output></p>
-      </section>
+          <div class="row control">
+            <label for="gravity">ค่า g</label>
+            <select id="gravity">
+              <option value="9.8">9.8 m/s²</option>
+              <option value="10">10 m/s²</option>
+            </select>
+          </div>
+          <p class="hint">น้ำหนัก mg = <output id="weightValue" for="mass gravity">49 N</output></p>
+        </section>
 
-      <section>
-        <h2>2. ปรับสัมประสิทธิ์</h2>
-        <div class="control">
-          <div class="row">
-            <label for="muS">สถิต μₛ</label>
-            <output id="muSValue" for="muS">0.50</output>
+        <section>
+          <h2>2. ปรับสัมประสิทธิ์ความเสียดทาน</h2>
+          <div class="control">
+            <div class="row">
+              <label for="muS">สถิต μₛ</label>
+              <output id="muSValue" for="muS">0.50</output>
+            </div>
+            <input id="muS" type="range" min="0" max="1" step="0.01" value="0.5">
           </div>
-          <input id="muS" type="range" min="0" max="1" step="0.01" value="0.5">
-        </div>
-        <div class="control">
-          <div class="row">
-            <label for="muK">จลน์ μₖ</label>
-            <output id="muKValue" for="muK">0.30</output>
+          <div class="control">
+            <div class="row">
+              <label for="muK">จลน์ μₖ</label>
+              <output id="muKValue" for="muK">0.30</output>
+            </div>
+            <input id="muK" type="range" min="0" max="1" step="0.01" value="0.3">
           </div>
-          <input id="muK" type="range" min="0" max="0.5" step="0.01" value="0.3">
-        </div>
-        <p class="hint">ในการทดลองนี้ ปรับ μₖ ได้ตั้งแต่ 0 ถึง μₛ</p>
-      </section>
-    </div>
-
-    <section class="card visual" aria-labelledby="diagramTitle">
+          <p id="muWarning" class="hint" role="status" hidden></p>
+        </section>
+      </div>
       <section class="experiment" aria-labelledby="experimentHeading">
         <h2 id="experimentHeading">3. ออกแรงดึง</h2>
         <div class="control">
@@ -315,68 +330,99 @@
         </div>
         <div class="control">
           <div class="row">
-            <label for="force">ขนาดแรงดึง F</label>
+            <label for="force">แรงดึง F <span id="pullSide"></span></label>
             <output id="forceValue" for="force">0 N</output>
           </div>
-          <input id="force" type="range" min="0" max="98" step="any" value="0" aria-describedby="forceHint forceLimit">
+          <input id="force" type="range" min="-500" max="500" step="any" value="0" aria-describedby="forceHint forceLimit">
+          <div class="scale" aria-hidden="true"><span>← ซ้าย 500 N</span><span>0</span><span>ขวา 500 N →</span></div>
         </div>
-        <p id="forceHint" class="hint">แรงดึงแนวราบ Fₓ = F cos θ และแรงตั้งฉาก N = mg − F sin θ</p>
+        <p id="forceHint" class="hint">|Fₓ| = F cos θ  และ  N = mg − F sin θ</p>
         <p id="forceLimit" class="hint" hidden></p>
         <div class="buttons">
-          <button id="reset" type="button">กลับจุดเริ่มต้น</button>
-          <button id="demo" type="button" class="primary">ดูตัวอย่างอัตโนมัติ</button>
+          <button id="reset" type="button">รีเซ็ต</button>
         </div>
       </section>
+    </div>
+
+    <section class="card visual" aria-labelledby="diagramTitle">
       <svg id="scene" viewBox="44 16 472 258" role="img" aria-labelledby="diagramTitle">
         <title id="diagramTitle">แผนภาพแรงบนกล่องบนพื้นราบ</title>
         <defs>
-          <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto">
-            <path d="M0 0 L10 5 L0 10Z" fill="context-stroke"/>
-          </marker>
+          <pattern id="floorMarks" width="40" height="12" patternUnits="userSpaceOnUse">
+            <path d="M.75 0v7" stroke="#7791a8" stroke-width="1.5" opacity=".52"/>
+          </pattern>
         </defs>
         <rect x="52" y="195" width="456" height="70" rx="9" fill="#e6f2ff"/>
+        <rect x="52" y="195" width="456" height="12" fill="url(#floorMarks)"/>
         <path d="M52 195 H508" fill="none" stroke="#68696b" stroke-width="2"/>
         <g id="box">
           <g stroke="#79512f" stroke-width="1.4" stroke-linejoin="round">
-            <path d="M27 145L37 139V189L27 195Z" fill="#a77647"/>
-            <path d="M-37 145L-27 139H37L27 145Z" fill="#e4bd85"/>
-            <path d="M-37 145H27V195H-37Z" fill="#d3a471"/>
-            <path d="M-31 151H21V189H-31Z" fill="#bd905f"/>
-            <path d="M-21 152V188M-10 152V188M1 152V188M12 152V188"
-                  fill="none" stroke="#996d45" stroke-width="0.9"/>
-            <path d="M-31 152H-23L21 182V188H14L-31 158Z" fill="#e1b886"/>
+            <rect x="-29" y="137" width="58" height="58" fill="#d3a471"/>
+            <rect x="-23" y="143" width="46" height="46" fill="#bd905f"/>
+            <path d="M-14 143v46M-5 143v46M5 143v46M14 143v46" fill="none" stroke="#996d45" stroke-width=".9"/>
+            <path d="M-23 144h7l39 38v7h-7l-39-38Z" fill="#e1b886"/>
           </g>
-          <rect x="-23" y="174" width="36" height="16" rx="2" fill="#fff0d7"/>
-          <text id="massLabel" x="-5" y="186" font-size="11" font-weight="bold" text-anchor="middle" fill="#442b19">5 kg</text>
+          <rect x="6" y="177" width="34" height="14" rx="2" fill="#fff0d7"/>
+          <text id="massLabel" x="23" y="187.5" font-size="10" font-weight="bold" text-anchor="middle" fill="#442b19">5 kg</text>
         </g>
         <g id="arrows">
-          <g id="angleGuide" aria-hidden="true" visibility="hidden">
+          <g id="angleGuide" aria-hidden="true" display="none">
             <path id="angleBaseline" fill="none" stroke="#68696b" stroke-dasharray="4 3"/>
             <path id="angleArc" fill="none" stroke="#0055a4"/>
             <text id="angleLabel" fill="#0055a4">θ</text>
           </g>
-          <line id="pullArrow" stroke="#0080ff" marker-end="url(#head)"/>
-          <line id="frictionArrow" stroke="#f5891f" marker-end="url(#head)"/>
-          <line id="normalArrow" stroke="#004991" marker-end="url(#head)"/>
-          <line id="weightArrow" stroke="#535456" marker-end="url(#head)"/>
+          <line id="pullArrow" stroke="#0080ff"/>
+          <polygon id="pullHead" fill="#0080ff"/>
+          <line id="frictionArrow" stroke="#f5891f"/>
+          <polygon id="frictionHead" fill="#f5891f"/>
+          <line id="normalArrow" stroke="#004991"/>
+          <polygon id="normalHead" fill="#004991"/>
+          <line id="weightArrow" stroke="#535456"/>
+          <polygon id="weightHead" fill="#535456"/>
           <text id="pullLabel" fill="#0055a4"></text>
           <text id="frictionLabel" fill="#743e0d"></text>
           <text id="normalLabel" y="72" fill="#004991"></text>
           <text id="weightLabel" fill="#424344"></text>
+          <circle id="forceOrigin" cy="165" r="3" fill="#424344"/>
         </g>
       </svg>
-    </section>
 
-    <section class="card results" aria-label="ผลการทดลอง">
-      <div id="result" class="result">
-        <strong id="outcome" role="status">กล่องยังไม่ไถล</strong>
-        <p id="explanation"></p>
-      </div>
-      <dl class="metrics">
-        <div><dt>แรงดึงแนวราบ Fₓ</dt><dd id="horizontalValue"></dd></div>
-        <div><dt>แรงตั้งฉาก N</dt><dd id="normalValue"></dd></div>
-        <div><dt>แรงเสียดทานสถิตสูงสุด μₛN</dt><dd id="staticLimitValue"></dd></div>
-      </dl>
+      <section class="card results" aria-label="ผลการทดลอง">
+        <h2>ผลการทดลอง</h2>
+        <div id="result" class="result">
+          <strong id="outcome" role="status">กล่องยังไม่ไถล</strong>
+          <p id="explanation"></p>
+        </div>
+        <dl class="metrics forces" aria-label="แรงดึงและแรงจากพื้น">
+          <div><dt>แรงดึงแนวราบ Fₓ</dt><dd id="horizontalValue"></dd></div>
+          <div><dt>แรงปฏิกิริยาตั้งฉาก N</dt><dd id="normalValue"></dd></div>
+          <div><dt>แรงเสียดทานสถิตสูงสุด μₛN</dt><dd id="staticLimitValue"></dd></div>
+        </dl>
+        <dl class="metrics" aria-label="แรงเสียดทานและการเคลื่อนที่">
+          <div>
+            <dt>แรงเสียดทาน</dt>
+            <dd class="relation" id="frictionType">สถิต</dd>
+            <dd id="frictionValue"></dd><dd class="relation" id="frictionRule"></dd>
+          </div>
+          <div>
+            <dt>แรงลัพธ์</dt>
+            <dd id="netValue"></dd><dd class="relation" id="netRule"></dd>
+          </div>
+          <div>
+            <dt>ความเร่ง a</dt>
+            <dd id="accelValue"></dd><dd class="relation">a = ΣFₓ / m</dd>
+          </div>
+          <div>
+            <dt>ความเร็ว v</dt>
+            <dd id="velocityValue"></dd><dd class="relation" id="velocityTrend"></dd>
+          </div>
+        </dl>
+        <details class="worked-example">
+          <summary>ตัวอย่างการคำนวณเมื่อดึงกล่อง 5 kg ด้วยแรง 30 N</summary>
+          <p>ดึงไปทางขวาในแนวราบ กำหนด g = 9.8 m/s², μₛ = 0.50 และ μₖ = 0.30 จะได้ N = 49 N และ fₛ สูงสุด = 24.5 N แรงดึง 30 N เกินค่านี้ กล่องจึงเริ่มไถล</p>
+          <p>fₖ = 0.30 × 49 = 14.7 N ไปทางซ้าย จึงได้ ΣFₓ = 30 − 14.7 = 15.3 N และ a = 15.3 / 5 = 3.06 m/s² ไปทางขวา</p>
+        </details>
+      </section>
     </section>
 
   </div>
@@ -388,61 +434,112 @@
   );
   const { scene, box, mass, gravity, muS, muK, angle, force } = elements;
   const sliders = [mass, muS, muK, angle, force];
-  const maxTravel = 62;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const epsilon = 1e-9;
+  const restingPosition = 280;
+  const forceOriginY = 165;
+  const floorY = 195;
+  const floorPeriod = 40;
+  const forceScale = 500; // N, the slider range is the same for every mass
+  const diagramUnitsPerMeter = 40;
+  const motion = { position: 0, velocity: 0 };
   let requestedForce = force.valueAsNumber;
   let direction = 1;
-  let drag = null;
-  let forceTouchId = null;
-  let demoFrame = null;
-  let wasSliding = null;
+  let forcePointerId = null;
+  let animationFrame = null;
+  let previousTime = null;
+  let interval = null;
 
   function getSettings() {
-    const weight = mass.valueAsNumber * Number(gravity.value);
+    const inertia = mass.valueAsNumber;
+    const weight = inertia * Number(gravity.value);
     const radians = angle.valueAsNumber * Math.PI / 180;
     const sine = Math.sin(radians);
     const cosine = Math.cos(radians);
-    const maximumForce = sine === 0 ? 2 * weight : Math.min(2 * weight, weight / sine);
+    const maximumForce = sine === 0 ? forceScale : Math.min(forceScale, weight / sine);
     const staticCoefficient = muS.valueAsNumber;
-    const threshold = staticCoefficient * weight / (cosine + staticCoefficient * sine);
-    return { weight, sine, cosine, maximumForce, threshold, staticCoefficient };
+    const kineticCoefficient = Math.min(muK.valueAsNumber, staticCoefficient);
+    return { inertia, weight, sine, cosine, maximumForce, staticCoefficient, kineticCoefficient };
   }
 
-  function getForces(settings, applied) {
-    const horizontal = applied * settings.cosine;
+  function getForces(settings, applied, velocity, pullDirection) {
+    const horizontal = pullDirection * applied * settings.cosine;
     const normal = Math.max(0, settings.weight - applied * settings.sine);
     const staticLimit = settings.staticCoefficient * normal;
-    // The comparison tests whether a block starting at rest begins to slide.
-    const sliding = horizontal - staticLimit > 1e-9;
-    const friction = sliding ? muK.valueAsNumber * normal : horizontal;
-    return { horizontal, normal, staticLimit, sliding, friction };
+    const moving = velocity !== 0;
+    const tolerance = 8 * Number.EPSILON * Math.max(settings.weight, applied);
+    const sliding = moving || Math.abs(horizontal) > staticLimit + tolerance;
+    const friction = sliding
+      ? -Math.sign(moving ? velocity : horizontal) * settings.kineticCoefficient * normal
+      : -horizontal;
+    const sum = horizontal + friction;
+    const net = Math.abs(sum) <= tolerance ? 0 : sum;
+    return { horizontal, normal, staticLimit, sliding, friction, net, acceleration: net / settings.inertia };
+  }
+
+  function advance(state, settings, applied, pullDirection, seconds) {
+    let { position, velocity } = state;
+    let { acceleration } = getForces(settings, applied, velocity, pullDirection);
+    const nextVelocity = velocity + acceleration * seconds;
+    if (velocity !== 0 && (Math.sign(nextVelocity) !== Math.sign(velocity))) {
+      // Split the interval at the stop so static friction can hold the box, or it can reverse.
+      const timeToStop = -velocity / acceleration;
+      position += velocity * timeToStop / 2;
+      seconds = Math.max(0, seconds - timeToStop);
+      velocity = 0;
+      ({ acceleration } = getForces(settings, applied, velocity, pullDirection));
+    }
+    position += (velocity + acceleration * seconds / 2) * seconds;
+    velocity += acceleration * seconds;
+    return { position, velocity: velocity };
+  }
+
+  function quantity(value, unit) {
+    const rounded = Number(value.toFixed(2));
+    return String(rounded).replace(/^-/, "−") + " " + unit;
   }
 
   function newtons(value) {
-    return value.toFixed(2).replace(/\.?0+$/, "") + " N";
+    return quantity(value, "N");
   }
 
   function write(id, value) {
-    elements[id].textContent = value;
+    if (elements[id].textContent !== value) elements[id].textContent = value;
   }
 
   function drawArrow(name, value, x, y, dx, dy, label, labelX, labelY) {
     const line = elements[name + "Arrow"];
-    line.style.visibility = value > 1e-9 ? "visible" : "hidden";
-    // Scale the marker with the stroke so short arrowheads stay in front of the origin.
-    line.style.strokeWidth = Math.min(4, Math.hypot(dx, dy) / 3.4);
-    line.setAttribute("x1", x);
-    line.setAttribute("y1", y);
-    line.setAttribute("x2", x + dx);
-    line.setAttribute("y2", y + dy);
+    const head = elements[name + "Head"];
+    const length = Math.hypot(dx, dy);
+    const visible = Math.abs(value) > epsilon && length > 0;
+    line.style.visibility = head.style.visibility = visible ? "visible" : "hidden";
+
+    if (visible) {
+      const ux = dx / length;
+      const uy = dy / length;
+      const headLength = Math.min(12, length * 0.48);
+      const halfWidth = headLength * 0.45;
+      const tipX = x + dx;
+      const tipY = y + dy;
+      const baseX = tipX - ux * headLength;
+      const baseY = tipY - uy * headLength;
+      line.style.strokeWidth = Math.min(4, headLength * 0.7);
+      line.setAttribute("x1", x);
+      line.setAttribute("y1", y);
+      line.setAttribute("x2", baseX + ux * headLength * 0.1);
+      line.setAttribute("y2", baseY + uy * headLength * 0.1);
+      head.setAttribute("points",
+        `${tipX},${tipY} ${baseX - uy * halfWidth},${baseY + ux * halfWidth} ${baseX + uy * halfWidth},${baseY - ux * halfWidth}`);
+    }
     const text = elements[name + "Label"];
     text.setAttribute("x", labelX);
     if (labelY !== undefined) text.setAttribute("y", labelY);
-    text.textContent = label + " " + newtons(value);
+    write(name + "Label", label + " = " + newtons(Math.abs(value)));
   }
 
   function drawAngleGuide(x, y, settings, length) {
-    const visible = settings.sine > 0 && length >= 22;
-    elements.angleGuide.setAttribute("visibility", visible ? "visible" : "hidden");
+    const visible = settings.sine > 0 && length >= 27;
+    elements.angleGuide.setAttribute("display", visible ? "inline" : "none");
     if (!visible) return;
 
     const radius = Math.min(32, length * 0.72);
@@ -452,189 +549,244 @@
     elements.angleBaseline.setAttribute("d", `M ${x} ${y} h ${direction * (radius + 18)}`);
     elements.angleArc.setAttribute("d",
       `M ${x + direction * radius} ${y} A ${radius} ${radius} 0 0 ${sweep} ${endX} ${endY}`);
-    elements.angleLabel.setAttribute("x", x + direction * (radius + 12));
-    elements.angleLabel.setAttribute("y", y + 16);
+    elements.angleLabel.setAttribute("x", x + direction * (radius + 14));
+    elements.angleLabel.setAttribute("y", y + 15);
   }
 
-  function render(forceSetting = requestedForce) {
-    requestedForce = forceSetting;
-    muK.max = muS.value;
-    if (muK.valueAsNumber > muS.valueAsNumber) {
-      muK.value = muS.value;
-    }
+  function drawDiagram(settings, applied, forces) {
+    // The box stays at the centre of the screen; the floor and the metre marks scroll past instead.
+    const shown = reducedMotion.matches ? 0 : motion.position;
+    const center = restingPosition;
+    box.setAttribute("transform", `translate(${center} 0)`);
+    elements.floorMarks.setAttribute("patternTransform",
+      `translate(${(-shown * diagramUnitsPerMeter) % floorPeriod - 0.75} 0)`);
+    elements.forceOrigin.setAttribute("cx", center);
 
-    const settings = getSettings();
-    if (Number(force.max) !== settings.maximumForce) {
-      force.max = settings.maximumForce;
-    }
-    const applied = Math.min(settings.maximumForce, Math.max(0, requestedForce));
-    if (force.valueAsNumber !== applied) {
-      force.value = applied;
-    }
+    const scale = 112 / Math.max(2 * settings.weight, applied);
+    const pullDx = forces.horizontal * scale;
+    const pullDy = -applied * settings.sine * scale;
+    const frictionDirection = Math.sign(forces.friction) || -direction;
+    drawAngleGuide(center, forceOriginY, settings, applied * scale);
+    drawArrow("pull", applied, center, forceOriginY, pullDx, pullDy, "F",
+      center + direction * Math.max(67, Math.abs(pullDx) * 0.8), 148 + pullDy);
+    drawArrow("friction", forces.friction, center, floorY, forces.friction * scale, 0,
+      forces.sliding ? "fₖ" : "fₛ", center + frictionDirection * 48, 215);
+    elements.frictionLabel.style.textAnchor = frictionDirection < 0 ? "end" : "start";
+    drawArrow("normal", forces.normal, center, forceOriginY, 0, -forces.normal * scale, "N",
+      center);
+    drawArrow("weight", settings.weight, center, forceOriginY, 0, settings.weight * scale, "mg",
+      center, 242);
+  }
+
+  function render(settings, applied, forces) {
+    const signedApplied = direction * applied;
+    const side = applied <= epsilon ? "" : direction > 0 ? "(ไปทางขวา)" : "(ไปทางซ้าย)";
+    if (force.valueAsNumber !== signedApplied) force.value = signedApplied;
     for (const slider of sliders) {
       const min = Number(slider.min);
       const span = Number(slider.max) - min;
       const fill = span > 0 ? (slider.valueAsNumber - min) / span : 0;
       slider.style.setProperty("--fill", Math.min(100, Math.max(0, fill * 100)) + "%");
     }
-    const limited = requestedForce - applied > 1e-9;
+    const knob = (force.valueAsNumber - Number(force.min)) / (Number(force.max) - Number(force.min));
+    force.style.setProperty("--lo", Math.min(knob, 0.5) * 100 + "%");
+    force.style.setProperty("--hi", Math.max(knob, 0.5) * 100 + "%");
+    const limited = requestedForce - applied > epsilon;
     elements.forceLimit.hidden = !limited;
     write("forceLimit", limited
-      ? `แรงดึงที่ตั้งไว้ ${newtons(requestedForce)} ถูกจำกัดเหลือ ${newtons(applied)} เพื่อจำลองช่วงที่กล่องยังอยู่บนพื้น (F sin θ ≤ mg)`
+      ? `จำกัดแรงดึงไว้ที่ ${newtons(applied)} เพื่อให้กล่องยังอยู่บนพื้น (F sin θ ≤ mg)`
       : "");
-    const { horizontal, normal, staticLimit, sliding, friction } = getForces(settings, applied);
-    const travel = sliding ? maxTravel * (applied - settings.threshold) /
-      (settings.maximumForce - settings.threshold) : 0;
-    const center = 280 + direction * travel;
-    box.setAttribute("transform", "translate(" + center + " 0)");
+    drawDiagram(settings, applied, forces);
 
-    const scale = 86 / (2 * settings.weight);
-    const pullX = center + direction * 39;
-    const pullDx = direction * horizontal * scale;
-    const pullDy = -applied * settings.sine * scale;
-    drawAngleGuide(pullX, 160, settings, applied * scale);
-    const frictionX = center - direction * 39;
-    const frictionDx = -direction * friction * scale;
-    drawArrow("pull", applied, pullX, 160, pullDx, pullDy, "แรงดึง",
-      pullX + direction * Math.max(54, Math.abs(pullDx) / 2), 147 + pullDy);
-    drawArrow("friction", friction, frictionX, 184, frictionDx, 0, sliding ? "แรงเสียดทาน fₖ" : "แรงเสียดทาน fₛ",
-      frictionX - direction * 12, 173);
-    elements.frictionLabel.style.textAnchor = direction === 1 ? "end" : "start";
-    drawArrow("normal", normal, center, 139, 0, -normal * scale, "N",
-      center);
-    drawArrow("weight", settings.weight, center, 196, 0, settings.weight * scale, "mg",
-      center + 62, 215);
-
-    write("massValue", mass.valueAsNumber + " kg");
-    write("massLabel", mass.valueAsNumber + " kg");
+    write("massValue", settings.inertia + " kg");
+    write("massLabel", settings.inertia + " kg");
     write("weightValue", newtons(settings.weight));
-    write("muSValue", muS.valueAsNumber.toFixed(2));
+    write("muSValue", settings.staticCoefficient.toFixed(2));
     write("muKValue", muK.valueAsNumber.toFixed(2));
+    const kineticTooHigh = muK.valueAsNumber > muS.valueAsNumber + epsilon;
+    elements.muWarning.hidden = !kineticTooHigh;
+    write("muWarning", kineticTooHigh
+      ? `μₖ มากกว่า μₛ ไม่ได้ (fₖ ต้องไม่เกิน fₛ สูงสุด) จึงคำนวณด้วย μₖ = μₛ = ${muS.valueAsNumber.toFixed(2)}`
+      : "");
     write("angleValue", angle.value + "°");
-    write("forceValue", newtons(applied));
-    write("horizontalValue", newtons(horizontal));
-    write("normalValue", newtons(normal));
-    write("staticLimitValue", newtons(staticLimit));
+    write("pullSide", side);
+    write("forceValue", newtons(direction * applied));
+    force.setAttribute("aria-valuetext", newtons(direction * applied) + (side ? " " + side : ""));
+    write("horizontalValue", newtons(forces.horizontal));
+    write("normalValue", newtons(forces.normal));
+    write("staticLimitValue", newtons(forces.staticLimit));
+    write("frictionType", forces.sliding ? "จลน์" : "สถิต");
+    write("frictionValue", newtons(Math.abs(forces.friction)));
+    write("frictionRule", forces.sliding ? "fₖ = μₖN" : "fₛ = |Fₓ| ≤ μₛN");
+    const frictionSign = forces.friction > 0 || (forces.friction === 0 && direction < 0) ? "+" : "−";
+    const pullSign = direction < 0 ? "−" : "";
+    write("netRule", `ΣFₓ = ${pullSign}F cos θ ${frictionSign} ${forces.sliding ? "fₖ" : "fₛ"}`);
+    write("netValue", newtons(forces.net));
+    write("accelValue", quantity(forces.acceleration, "m/s²"));
+    write("velocityValue", quantity(motion.velocity, "m/s"));
 
-    if (wasSliding !== sliding) {
-      wasSliding = sliding;
-      elements.result.classList.toggle("sliding", sliding);
-      write("outcome", sliding ? "กล่องเริ่มไถล" : "กล่องยังไม่ไถล");
+    let trend = "หยุดนิ่ง";
+    if (motion.velocity !== 0) {
+      if (forces.acceleration === 0) trend = "ความเร็วคงที่";
+      else trend = forces.acceleration * motion.velocity > 0 ? "เร็วขึ้น" : "ช้าลง";
+    } else if (forces.sliding) {
+      trend = "เริ่มไถล";
     }
-    if (normal <= 1e-9) {
-      write("explanation", "แรงดึงขึ้นเท่ากับน้ำหนักพอดี พื้นจึงออกแรงตั้งฉากเป็นศูนย์ และแรงเสียดทานเป็น 0 N");
-    } else if (sliding) {
-      write("explanation", "แรงดึงแนวราบเกินแรงเสียดทานสถิตสูงสุด แรงเสียดทานจลน์ต้านทิศการไถล มีขนาด μₖN = " + newtons(friction));
-    } else if (horizontal > 0 && Math.abs(horizontal - staticLimit) <= 1e-9) {
-      write("explanation", "แรงเสียดทานสถิตถึงค่าสูงสุดที่ " + newtons(friction) + " กล่องจะเริ่มไถลเมื่อแรงดึงแนวราบสูงกว่านี้");
+    write("velocityTrend", trend);
+    elements.result.classList.toggle("sliding", forces.sliding);
+    const movement = motion.velocity < 0 ? "กล่องกำลังไถลไปทางซ้าย" : "กล่องกำลังไถลไปทางขวา";
+    write("outcome", motion.velocity !== 0 ? movement : forces.sliding ? "กล่องกำลังเริ่มไถล" : "กล่องหยุดนิ่ง");
+    let detail;
+    if (forces.normal <= epsilon) {
+      detail = "แรงดึงขึ้นเท่ากับน้ำหนักพอดี จึงได้ N = 0 และแรงเสียดทานเป็นศูนย์";
+    } else if (!forces.sliding && Math.abs(forces.horizontal) <= epsilon) {
+      detail = "ยังไม่มีแรงดึงแนวราบ จึงยังไม่มีแรงเสียดทาน (แรงเสียดทานสถิตจะเกิดขึ้นเมื่อมีแรงพยายามให้กล่องเคลื่อนที่)";
+    } else if (!forces.sliding) {
+      detail = "แรงเสียดทานสถิตสมดุลกับแรงดึงแนวราบ แรงลัพธ์จึงเป็นศูนย์";
+    } else if (forces.net === 0) {
+      detail = "แรงดึงแนวราบกับแรงเสียดทานจลน์สมดุลกัน กล่องจึงไถลด้วยความเร็วคงที่";
+    } else if (motion.velocity * forces.acceleration < 0) {
+      const rest = getForces(settings, applied, 0, direction);
+      detail = rest.sliding
+        ? "ถ้าคงแรงดึงนี้ไว้ กล่องจะช้าลงจนความเร็วเป็นศูนย์ แล้วเริ่มไถลกลับไปทาง" + (direction > 0 ? "ขวา" : "ซ้าย")
+        : "ถ้าคงแรงดึงนี้ไว้ กล่องจะช้าลงจนหยุด แล้วคงอยู่นิ่ง";
+    } else if (motion.velocity === 0) {
+      detail = "แรงดึงแนวราบมีขนาดเกินแรงเสียดทานสถิตสูงสุด กล่องจึงเริ่มไถล";
     } else {
-      write("explanation", "กล่องยังหยุดนิ่ง แรงเสียดทานสถิตต้านแรงดึงแนวราบพอดี มีขนาด " + newtons(friction));
+      detail = "แรงลัพธ์อยู่ในทิศเดียวกับการไถล กล่องจึงเคลื่อนที่เร็วขึ้น";
+    }
+    write("explanation", detail);
+  }
+
+  function update(forceSetting = requestedForce) {
+    requestedForce = forceSetting;
+    const settings = getSettings();
+    const applied = Math.min(settings.maximumForce, Math.max(0, requestedForce));
+    const forces = getForces(settings, applied, motion.velocity, direction);
+    render(settings, applied, forces);
+    interval = { settings, applied, direction };
+    if (!document.hidden && forces.sliding) {
+      if (previousTime === null) previousTime = performance.now();
+      if (animationFrame === null) animationFrame = requestAnimationFrame(tick);
+    } else {
+      if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+      previousTime = null;
     }
   }
 
-  function cancelDemo() {
-    if (demoFrame !== null) {
-      cancelAnimationFrame(demoFrame);
-      demoFrame = null;
+  function advanceTo(now) {
+    if (previousTime === null || now <= previousTime) return;
+    const seconds = (now - previousTime) / 1000;
+    previousTime = now;
+    Object.assign(motion, advance(motion, interval.settings, interval.applied, interval.direction, seconds));
+  }
+
+  function tick(now) {
+    animationFrame = null;
+    advanceTo(now);
+    update();
+  }
+
+  function beginAdjustment() {
+    advanceTo(performance.now());
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      advanceTo(performance.now());
+      releasePull();
     }
-  }
-
-  function pointerX(event) {
-    return new DOMPoint(event.clientX, event.clientY)
-      .matrixTransform(scene.getScreenCTM().inverse()).x;
-  }
-
-  box.addEventListener("pointerdown", event => {
-    if (drag || (event.pointerType === "mouse" && event.button !== 0)) return;
-    cancelDemo();
-    drag = { id: event.pointerId, start: pointerX(event) };
-    box.setPointerCapture(event.pointerId);
+    update();
   });
 
-  box.addEventListener("pointermove", event => {
-    if (drag?.id !== event.pointerId) return;
-    const delta = pointerX(event) - drag.start;
-    direction = Math.sign(delta) || direction;
-    render(getSettings().maximumForce * Math.min(1, Math.abs(delta) / 145));
-  });
-
-  function endBoxDrag(event) {
-    if (drag?.id === event.pointerId) drag = null;
+  function resetMotion() {
+    if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+    previousTime = null;
+    forcePointerId = null;
+    motion.position = 0;
+    motion.velocity = 0;
+    direction = 1;
+    requestedForce = 0;
   }
 
-  function updateForceFromTouch(event) {
+  function releasePull() {
+    if (forcePointerId === null && requestedForce === 0) return;
+    beginAdjustment();
+    forcePointerId = null;
+    update(0);
+  }
+
+  // The slider is signed: negative = pull to the left, positive = pull to the right.
+  function setSignedForce(value) {
+    if (value !== 0) direction = Math.sign(value);
+    update(Math.abs(value));
+  }
+
+  function updateForceFromPointer(event) {
     const track = force.getBoundingClientRect();
     if (track.width <= 0) return;
     const progress = Math.min(1, Math.max(0, (event.clientX - track.left) / track.width));
-    render(progress * Number(force.max));
+    let signed = (progress * 2 - 1) * forceScale;
+    if (Math.abs(signed) < 0.4) signed = 0; // small snap so 0 is easy to hit
+    beginAdjustment();
+    setSignedForce(signed);
   }
 
   force.addEventListener("pointerdown", event => {
-    if (event.pointerType !== "touch" || forceTouchId !== null) return;
+    if (forcePointerId !== null || (event.pointerType === "mouse" && event.button !== 0)) return;
     event.preventDefault();
-    forceTouchId = event.pointerId;
+    force.blur();
+    forcePointerId = event.pointerId;
     force.setPointerCapture(event.pointerId);
-    cancelDemo();
-    direction = 1;
-    updateForceFromTouch(event);
+    updateForceFromPointer(event);
   });
 
   force.addEventListener("pointermove", event => {
-    if (forceTouchId === event.pointerId) updateForceFromTouch(event);
+    if (forcePointerId === event.pointerId) updateForceFromPointer(event);
   });
 
-  function endForceTouch(event) {
-    if (forceTouchId === event.pointerId) forceTouchId = null;
+  for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    force.addEventListener(name, event => {
+      if (forcePointerId === event.pointerId) releasePull();
+    });
   }
-
-  for (const eventName of ["pointerup", "pointercancel", "lostpointercapture"]) {
-    box.addEventListener(eventName, endBoxDrag);
-    force.addEventListener(eventName, endForceTouch);
-  }
+  window.addEventListener("blur", releasePull);
+  force.addEventListener("blur", releasePull);
 
   for (const control of [mass, gravity, muS, muK, angle, force]) {
     control.addEventListener("input", () => {
-      cancelDemo();
+      beginAdjustment();
       if (control === force) {
-        direction = 1;
-        render(force.valueAsNumber);
+        setSignedForce(force.valueAsNumber);
       } else {
-        render();
+        update();
       }
     });
   }
 
+  const forceKeySteps = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, PageDown: -50, PageUp: 50 };
+  const forceKeyEnds = { Home: -forceScale, End: forceScale };
+  const forceKeys = new Set([...Object.keys(forceKeySteps), ...Object.keys(forceKeyEnds)]);
+  force.addEventListener("keydown", event => {
+    if (!forceKeys.has(event.key) || forcePointerId !== null) return;
+    event.preventDefault();
+    const value = forceKeyEnds[event.key] ?? force.valueAsNumber + forceKeySteps[event.key];
+    beginAdjustment();
+    setSignedForce(Math.max(-forceScale, Math.min(forceScale, value)));
+  });
+  force.addEventListener("keyup", event => {
+    if (forceKeys.has(event.key) && forcePointerId === null) releasePull();
+  });
+
   elements.reset.addEventListener("click", () => {
-    cancelDemo();
-    direction = 1;
-    render(0);
+    resetMotion();
+    update();
   });
 
-  elements.demo.addEventListener("click", () => {
-    cancelDemo();
-    direction = 1;
-    render(0);
-    const start = performance.now();
-    const { threshold, maximumForce } = getSettings();
-    const target = threshold + (maximumForce - threshold) * 0.7;
-
-    function step(now) {
-      const progress = Math.min(1, (now - start) / 3800);
-      const applied = progress <= 0.5
-        ? threshold * 2 * progress
-        : threshold + (target - threshold) * (2 * progress - 1);
-      render(applied);
-      demoFrame = progress < 1 ? requestAnimationFrame(step) : null;
-    }
-
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      render(target);
-    } else {
-      demoFrame = requestAnimationFrame(step);
-    }
-  });
-
-  render();
+  update();
 </script>
 </body>
 </html>
+Displaying แรงเสียดทาน-ฉบับตรวจบั๊ก.html.
