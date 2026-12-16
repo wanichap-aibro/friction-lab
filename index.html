@@ -450,7 +450,6 @@
         <div id="result" class="result">
           <strong id="outcome" role="status">กล่องยังไม่ไถล</strong>
           <p id="explanation"></p>
-          <p id="lastZeroNormal" hidden></p>
         </div>
         <dl class="metrics forces" aria-label="แรงดึงและแรงจากพื้น">
           <div><dt>แรงดึงแนวราบ Fₓ</dt><dd id="horizontalValue"></dd><dd class="relation" id="horizontalRule"></dd></div>
@@ -518,7 +517,6 @@
   let direction = 1;
   let forcePointerId = null;
   let paused = false;
-  let reachedZeroNormal = false;
   let animationFrame = null;
   let previousTime = null;
   let interval = null;
@@ -795,15 +793,11 @@
     write("outcome", paused ? "หยุดการจำลองชั่วคราว" : outcome);
     write("pause", paused ? "เล่นต่อ" : "หยุดชั่วคราว");
     const zeroNormal = forces.normal <= epsilon;
-    const showLastZeroNormal = reachedZeroNormal && !zeroNormal;
-    elements.lastZeroNormal.hidden = !showLastZeroNormal;
-    write("lastZeroNormal", showLastZeroNormal
-      ? "ตอนที่ดึงถึงขีดจำกัด F sin θ เท่ากับ mg พอดี กล่องแตะพื้นแต่ไม่กดพื้น ช่วงนั้นจึงมี N = 0 และไม่มีแรงเสียดทาน"
-      : "");
+    const zeroNormalDetail = "แรงดึงในแนวดิ่ง F sin θ เท่ากับน้ำหนัก mg พอดี กล่องแตะพื้นแต่ไม่กดพื้น จึงได้ N = 0 และไม่มีแรงเสียดทาน";
 
     let detail;
     if (zeroNormal) {
-      detail = "แรงดึงในแนวดิ่ง F sin θ เท่ากับน้ำหนัก mg พอดี กล่องแตะพื้นแต่ไม่กดพื้น จึงได้ N = 0 และไม่มีแรงเสียดทาน";
+      detail = zeroNormalDetail;
     } else if (!forces.sliding && Math.abs(forces.horizontal) <= epsilon) {
       detail = "ยังไม่มีแรงดึงแนวราบ จึงยังไม่มีแรงเสียดทาน (แรงเสียดทานสถิตจะเกิดขึ้นเมื่อมีแรงพยายามให้กล่องเคลื่อนที่)";
     } else if (!forces.sliding) {
@@ -812,6 +806,8 @@
       detail = "ไม่มีแรงในแนวราบ กล่องจึงไถลต่อด้วยความเร็วคงที่";
     } else if (forces.net === 0) {
       detail = "แรงดึงแนวราบกับแรงเสียดทานจลน์สมดุลกัน กล่องจึงไถลด้วยความเร็วคงที่";
+    } else if (motion.velocity * forces.acceleration < 0 && applied === 0) {
+      detail = "กล่องกำลังช้าลง เพราะแรงเสียดทานจลน์ต้านการเคลื่อนที่";
     } else if (motion.velocity * forces.acceleration < 0) {
       const rest = getForces(settings, applied, 0, direction);
       detail = rest.sliding
@@ -836,7 +832,6 @@
     const settings = getSettings();
     const applied = Math.min(settings.maximumForce, Math.max(0, requestedForce));
     const forces = getForces(settings, applied, motion.velocity, direction);
-    if (applied > epsilon) reachedZeroNormal = forces.normal <= epsilon;
     render(settings, applied, forces, kineticLimit);
     interval = { settings, applied, direction };
     if (!paused && !document.hidden && forces.sliding) {
@@ -882,7 +877,6 @@
 
   function resetMotion() {
     paused = false;
-    reachedZeroNormal = false;
     if (animationFrame !== null) cancelAnimationFrame(animationFrame);
     animationFrame = null;
     previousTime = null;
@@ -949,7 +943,6 @@
       if (control === force) {
         setSignedForce(force.valueAsNumber);
       } else {
-        reachedZeroNormal = false;
         if (control === muS) {
           const minimum = minimumStaticCoefficient(muK.valueAsNumber);
           if (muS.valueAsNumber < minimum) muS.value = String(minimum);
